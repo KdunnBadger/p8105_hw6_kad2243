@@ -6,6 +6,30 @@ output: github_document
 ---
 
 ```{r setup, include=FALSE}
-knitr::opts_chunk$set(echo = TRUE)
+#Load necessary libraries
+library(tidyverse)
+library(dplyr)
+library(plotly)
+```
+
+### Problem 1 - US Homicide Data Modeling 
+
+Import and tidy US Homicide Data 
+
+```{r}
+#import data
+homicide <- read.csv("./data/homicide-data.csv")
+head(homicide)
+
+#Creating new variables and data restriction for complete data on race
+#Creating solved binary variable based on disposition
+homicide <- homicide %>%
+  mutate(
+    city_state = paste(city, state, sep = ", "),
+    solved = ifelse(disposition %in% c("Closed without arrest", "Closed by arrest"), 1, 0))%>%
+  filter(
+    city_state %in%! c("Dallas, TX", "Phoenix, AZ", "Kansas City, MO")
+  )
+
 ```
 
