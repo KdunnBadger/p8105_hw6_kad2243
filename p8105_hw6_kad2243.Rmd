@@ -74,8 +74,16 @@ city_logistics <- homicide %>%
   unnest(model_result)
   
 #OR, CI, and p values for city specific logistic models
+#Ploting City ORs and confidence intervals 
 city_logistics %>%
   filter(term == "victim_sexMale") %>%
-  select(city_state, OR = estimate, CI_lower = conf.low, CI_upper = conf.high, p.value)
+  select(city_state, OR = estimate, CI_lower = conf.low, CI_upper = conf.high, p.value)%>%
+  mutate(city_state = reorder(city_state, OR))%>%
+   ggplot(aes(x = city_state, y = OR)) +
+    geom_point() +
+    geom_errorbar(aes(ymin = CI_lower, ymax = CI_upper), width = 0.3) +
+    geom_hline(yintercept = 1, linetype = "dashed") +
+    scale_y_log10() +
+    coord_flip()
 ```
 
