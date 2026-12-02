@@ -62,10 +62,19 @@ Baltimore_logitic %>%
 
 Modeling logistic regression with resolved vs unresolved as the outcome and victim age, sex and race as predictors for all US Cities included 
 
-```{r}
-
+```{r, warning= FALSE}
+#Nesting data by city to run multiple logistics to include in df
 city_logistics <- homicide %>%
-  nest()
+  nest(.by =  city_state) %>%
+  mutate(
+    city_model = map(data,\(d) glm(solved ~ victim_age + victim_race + victim_sex, data = d, family = binomial())),
+    model_result = map(city_model, \(m) broom::tidy(m, conf.int = TRUE, exponentiate = TRUE)))%>%
+  select(city_state, model_result)%>%
+  unnest(model_result)
   
+#OR, CI, and p values for city specific logistic models
+city_logistics %>%
+  filter(term == "victim_sexMale") %>%
+  select(city_state, OR = estimate, CI_lower = conf.low, CI_upper = conf.high, p.value)
 ```
 
