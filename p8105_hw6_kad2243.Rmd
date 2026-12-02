@@ -73,7 +73,7 @@ city_logistics <- homicide %>%
   select(city_state, model_result)%>%
   unnest(model_result)
   
-#OR, CI, and p values for city specific logistic models
+#OR, CI, and p values for city specific logistic models comparing male to female
 #Ploting City ORs and confidence intervals 
 city_logistics %>%
   filter(term == "victim_sexMale") %>%
@@ -84,6 +84,7 @@ city_logistics %>%
     geom_errorbar(aes(ymin = CI_lower, ymax = CI_upper), width = 0.3) +
     geom_hline(yintercept = 1, linetype = "dashed") +
     scale_y_log10() +
+    labs(title = "Male versus Female Odds of Homicide Resolution")+
     coord_flip()
 ```
 
