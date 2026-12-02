@@ -14,21 +14,27 @@ library(plotly)
 
 ### Problem 1 - US Homicide Data Modeling 
 
-Import and tidy US Homicide Data 
+Import and tidy US Homicide Data, excluding cities:
+"Dallas, TX", "Phoenix, AZ", "Kansas City, MO", "Tulsa, AL"
+Keeping only White and Black victims for anaylitic data set. 
 
-```{r}
+```{r, warning=FALSE}
 #import data
 homicide <- read.csv("./data/homicide-data.csv")
-head(homicide)
 
 #Creating new variables and data restriction for complete data on race
 #Creating solved binary variable based on disposition
+#Convert age to numeric
 homicide <- homicide %>%
   mutate(
     city_state = paste(city, state, sep = ", "),
-    solved = ifelse(disposition %in% c("Closed without arrest", "Closed by arrest"), 1, 0))%>%
+    solved = ifelse(disposition =="Closed by arrest", 1, 0))%>%
   filter(
-    city_state %in%! c("Dallas, TX", "Phoenix, AZ", "Kansas City, MO")
+    !city_state %in% c("Dallas, TX", "Phoenix, AZ", "Kansas City, MO", "Tulsa, AL"),
+    victim_race %in% c("White", "Black"),
+  )%>%
+  mutate(
+    victim_age = as.numeric(victim_age)
   )
 
 ```
