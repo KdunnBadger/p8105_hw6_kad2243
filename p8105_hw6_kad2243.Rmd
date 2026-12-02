@@ -1,0 +1,11 @@
+---
+title: "p8105_hw6_kad2243"
+author: "Kate Dunn"
+date: "2026-12-02"
+output: github_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
