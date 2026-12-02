@@ -11,6 +11,7 @@ library(tidyverse)
 library(dplyr)
 library(plotly)
 library(broom)
+library(purrr)
 ```
 
 ### Problem 1 - US Homicide Data Modeling 
