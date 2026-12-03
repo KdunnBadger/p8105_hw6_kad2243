@@ -99,7 +99,7 @@ tmax (max temperature) as the response and tmin and prcp as predictors -simple l
 - Creating 5000 bootstrap samples with estimates of these two quantities
 - 
 
-```{r, message=FALSE, echo= FALSE}
+```{r, message=FALSE}
 library(p8105.datasets)
 data("weather_df")
 
@@ -134,11 +134,13 @@ boot_summary <- boot_result%>%
 #Plot b1/b2 and r2 Distributions
 boot_summary%>%
   ggplot(aes(x = b1_b2))+
-  geom_density()
+  geom_density()+
+  labs(title = "Distribution of B1/B2")
 
 boot_summary%>%
   ggplot(aes(x = r2))+
-  geom_density()
+  geom_density()+
+  labs(title = "Distribution of R^2")
 
 
 
