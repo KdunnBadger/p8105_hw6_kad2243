@@ -202,7 +202,7 @@ summary(multi_1)
 
 #Exclusion of non-significant vars, and wtgain since it is colinear with other variables 
 multi_2<- lm(bwt ~ babysex + bhead + blength +delwt +fincome+ 
-               gaweeks + momage+mrace +parity +smoken, data = b_weight)
+               gaweeks + momage +parity +smoken, data = b_weight)
 summary(multi_2)
 
 library(modelr)
@@ -212,6 +212,67 @@ b_weight_pred <- b_weight %>%
   add_predictions(multi_2) %>%
   add_residuals(multi_2)
 
+b_weight_pred %>%
+  ggplot(aes(x = pred, y = resid)) +
+  geom_point(alpha = 0.3) +
+  geom_hline(yintercept = 0) +
+  labs(x = "Fitted values",
+       y = "Residuals ")
 
+```
+
+
+To make a multivariable regression model, I created univariate models with all coefficients separately to compare p-values, which did not immediately eliminate any covariates as most were significant. Variables with only one value in the data set were excluded. A multi-variable model with all remaining covariates was created and ran. Variables with non-significant p-values or multi-colinearity with other covariates were excluded. 
+
+```{r}
+#Model Comparison
+
+#length at birth and gestational age as predictors (main effects only)
+compare_1 <- lm(bwt ~ blength + gaweeks, data = b_weight)
+summary(compare_1)
+
+#head circumference, length, sex, and all interactions (including the three-way interaction)
+compare_2 <- lm(bwt ~ bhead*blength*babysex, data = b_weight)
+summary(compare_2)
+
+#RMSE for all models 
+rmse(multi_2, b_weight)
+rmse(compare_1, b_weight)
+rmse(compare_2, b_weight)
+
+# Create Cross Validation df
+
+cv_df =
+  crossv_mc(b_weight, 100)%>%
+  mutate( 
+    train = map(train, as_tibble),
+    test = map(test, as_tibble))
+
+#Compute RSME with training and test data frames
+cv_results <- cv_df %>%
+  mutate(
+    multi_2 = map(train, \(df) lm(bwt ~ babysex + bhead + blength +delwt +fincome+ 
+               gaweeks + momage+mrace +parity +smoken, data = df)),
+    compare_1  = map(train, \(df) lm(bwt ~ blength + gaweeks, data = df)),
+    compare_2 = map(train, \(df) lm(bwt ~ bhead*blength*babysex, data = df))
+  ) %>%
+  mutate(
+    rmse_1 = map2_dbl(multi_2, test, rmse),
+    rmse_2 = map2_dbl(compare_1, test, rmse),
+    rmse_3 = map2_dbl(compare_2, test, rmse)
+  )
+
+#Plotting RSME for Model sims
+cv_results %>% 
+  select(starts_with("rmse")) %>%
+  pivot_longer(everything(), names_to = "model", values_to = "rmse",
+               names_prefix = "rmse_") %>% 
+  mutate(
+    model = factor(model,
+                   levels = c("1", "2", "3"),
+                   labels = c("Proposed", "Comparison1", "Comparison2"))
+  ) %>% 
+  ggplot(aes(x = model, y = rmse, fill = model)) + 
+  geom_violin() 
 ```
 
