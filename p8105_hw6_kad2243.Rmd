@@ -142,7 +142,16 @@ boot_summary%>%
   geom_density()+
   labs(title = "Distribution of R^2")
 
+#95% Confidence Intervals for r^2 and B1/B2
 
+boot_summary%>%
+  summarise(
+    r2_lower = quantile(r2,0.025),
+    r2_upper = quantile(r2, 0.975),
+    b1_b1_lower = quantile(b1_b2, 0.025, na.rm = TRUE),
+    b1_b1_upper = quantile(b1_b2, 0.975, na.rm = TRUE)
+  )%>%
+  knitr::kable(digits = 3)
 
 ```
 
