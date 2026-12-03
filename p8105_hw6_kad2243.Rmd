@@ -114,14 +114,25 @@ set.seed(123)
 boot_weather <- tibble(
   strap_number = 1:5000,
   strap_sample = map(1:5000, ~ boot_sample(weather_df)))
-  
+
+#Creating df with model results including r2
 boot_result <-
   boot_weather%>%
   mutate(
     models = map( .x = strap_sample, ~lm(tmax ~tmin + prcp, data = .x)),
-    results = map(models, broom::tidy))%>%
-  select(strap_number, results)%>%
+    results = map(models, broom::tidy),
+    r2 = map_dbl(models, ~broom::glance(.x)$r.squared))%>%
+  select(strap_number, r2, results)%>%
   unnest(results)
+
+#Computing b1/b2
+boot_summary <- boot_result%>%
+  select(strap_number, r2, term, estimate) %>%
+  pivot_wider( names_from = term, values_from = estimate)%>%
+  mutate(b1_b2 = tmin/prcp)
+
+#Plot b1/b2 and r2 Distributions
+
 
 ```
 
