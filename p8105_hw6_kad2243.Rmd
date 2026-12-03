@@ -109,15 +109,19 @@ boot_sample = function(df) {
 
 set.seed(123)
 
+#Applying function -creating nested set of samples
 
-boot_weather <- tibble(strap_number = 1:5000)%>%
+boot_weather <- tibble(
+  strap_number = 1:5000,
+  strap_sample = map(1:5000, ~ boot_sample(weather_df)))
+  
+boot_result <-
+  boot_weather%>%
   mutate(
-    strap_sample = map(strap_number, \(i) boot_sample(df = weather_df)),
-    weather_models = map(strap_sample, \ (d) lm (tmax ~ tmin + prcp, data = d)),
-    weather_results = map(weather_models, broom::tidy),
-    Corr_coef = map_dbl(models, \(m) broom::glance(m)$r.squared)
-  )
+    models = map( .x = strap_sample, ~lm(tmax ~tmin + prcp, data = .x)),
+    results = map(models, broom::tidy))%>%
+  select(strap_number, results)%>%
+  unnest(results)
+
 ```
-
-
 
