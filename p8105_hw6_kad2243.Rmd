@@ -132,6 +132,14 @@ boot_summary <- boot_result%>%
   mutate(b1_b2 = tmin/prcp)
 
 #Plot b1/b2 and r2 Distributions
+boot_summary%>%
+  ggplot(aes(x = b1_b2))+
+  geom_density()
+
+boot_summary%>%
+  ggplot(aes(x = r2))+
+  geom_density()
+
 
 
 ```
